@@ -80,12 +80,46 @@ class GenAIAssistant:
             print("⚠️ Running in MOCK mode (no API connected)")
 
     def generate_insight(self, context_data: str, prompt: str) -> str:
-        """Generate insight from data."""
+        """Generate insight from data with improved contextual prompting."""
         if self.mode == "mock":
             return self._mock_insight_response(prompt)
         
-        system_msg = "You are a data analyst for NYC taxi data. Provide concise, actionable insights in 2-3 sentences with an emoji at the start."
-        user_msg = f"Data:\n{context_data[:800]}\n\nQuestion: {prompt}"
+        # Enhanced system prompt with NYC taxi domain knowledge
+        system_msg = """You are an expert data analyst specializing in NYC taxi and urban mobility analytics.
+
+Your role:
+- Analyze taxi trip data (fares, distances, times, zones)
+- Provide data-driven insights with specific numbers
+- Give actionable business recommendations
+- Be concise but precise (3-4 sentences max)
+- Always start with an emoji relevant to the insight
+
+Context: You're analyzing NYC Yellow Taxi trip data from January 2016. The dataset includes:
+- Fares, tips, tolls, total amounts
+- Trip distances and durations
+- Pickup/dropoff times and locations
+- Passenger counts
+
+Rules:
+- Use ONLY the data provided in the context
+- Cite specific numbers from the data
+- If data is missing, say so clearly
+- Make insights actionable for taxi operators"""
+
+        # Format context data better for AI understanding
+        if "No direct SQL mapping" in context_data:
+            data_summary = "No specific data query was executed. Provide general insights about NYC taxi patterns based on your knowledge of the January 2016 dataset."
+        else:
+            data_summary = f"Query Results:\n{context_data[:1500]}"
+        
+        user_msg = f"""{data_summary}
+
+User Question: {prompt}
+
+Provide a data-driven answer with:
+1. Key finding (with numbers)
+2. Why it matters
+3. Actionable recommendation"""
         
         try:
             if self.provider == "groq":
@@ -95,8 +129,8 @@ class GenAIAssistant:
                         {"role": "system", "content": system_msg},
                         {"role": "user", "content": user_msg}
                     ],
-                    max_tokens=500,
-                    temperature=0.7
+                    max_tokens=600,
+                    temperature=0.4  # Lower for more factual responses
                 )
                 return response.choices[0].message.content
             
@@ -107,8 +141,8 @@ class GenAIAssistant:
                         {"role": "system", "content": system_msg},
                         {"role": "user", "content": user_msg}
                     ],
-                    max_tokens=250,
-                    temperature=0.7
+                    max_tokens=400,
+                    temperature=0.4
                 )
                 return response.choices[0].message.content
             
@@ -132,14 +166,51 @@ class GenAIAssistant:
         return self._mock_insight_response(prompt)
 
     def text_to_sql(self, natural_language_query: str) -> str:
-        """Convert natural language to SQL."""
+        """Convert natural language to SQL with improved accuracy."""
         if self.mode == "mock":
             return self._mock_sql_response(natural_language_query)
         
-        system_prompt = """You are a SQL expert. Convert questions to SQLite queries for table 'trips'.
-Schema: trip_distance, fare_amount, total_amount (float), passenger_count, pickup_hour, pickup_day (int), pickup_weekday (text)
-Return ONLY the SQL query, no explanation."""
-        
+        # Enhanced SQL prompt with full schema and examples
+        system_prompt = """You are an expert SQL analyst. Convert natural language questions to SQLite queries.
+
+DATABASE SCHEMA:
+Table: trips
+
+Columns:
+- tpep_pickup_datetime (DATETIME) - Pickup timestamp
+- tpep_dropoff_datetime (DATETIME) - Dropoff timestamp
+- trip_distance (FLOAT) - Trip distance in miles
+- fare_amount (FLOAT) - Base fare amount
+- total_amount (FLOAT) - Total charge (fare + tips + tolls)
+- tip_amount (FLOAT) - Tip amount
+- passenger_count (INTEGER) - Number of passengers
+- pickup_hour (INTEGER) - Hour of pickup (0-23)
+- pickup_day (INTEGER) - Day of month (1-31)
+- pickup_weekday (TEXT) - Day of week (Monday, Tuesday, etc.)
+- pickup_latitude (FLOAT) - Pickup location latitude
+- pickup_longitude (FLOAT) - Pickup location longitude
+
+EXAMPLES:
+Q: "What's the average fare?"
+A: SELECT AVG(fare_amount) as avg_fare FROM trips
+
+Q: "Show revenue by hour"
+A: SELECT pickup_hour, SUM(total_amount) as revenue FROM trips GROUP BY pickup_hour ORDER BY pickup_hour
+
+Q: "Which day had highest revenue?"
+A: SELECT pickup_day, SUM(total_amount) as revenue FROM trips GROUP BY pickup_day ORDER BY revenue DESC LIMIT 1
+
+Q: "Top 5 busiest hours"
+A: SELECT pickup_hour, COUNT(*) as trips FROM trips GROUP BY pickup_hour ORDER BY trips DESC LIMIT 5
+
+RULES:
+- Return ONLY the SQL query (no markdown, no explanation, no backticks)
+- Use proper aggregation (AVG, SUM, COUNT, etc.)
+- Always include ORDER BY for rankings
+- Use meaningful column aliases
+- Add LIMIT when asking for "top N" or "busiest"
+"""
+
         try:
             if self.provider == "groq":
                 response = self.client.chat.completions.create(
@@ -148,8 +219,8 @@ Return ONLY the SQL query, no explanation."""
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": natural_language_query}
                     ],
-                    max_tokens=200,
-                    temperature=0.2
+                    max_tokens=250,
+                    temperature=0.1  # Very low for deterministic SQL
                 )
                 sql = response.choices[0].message.content.strip()
             elif self.provider == "openai" or self.provider == "deepseek":
@@ -159,15 +230,15 @@ Return ONLY the SQL query, no explanation."""
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": natural_language_query}
                     ],
-                    max_tokens=150,
-                    temperature=0.3
+                    max_tokens=200,
+                    temperature=0.1
                 )
                 sql = response.choices[0].message.content.strip()
             elif self.provider == "gemini":
                 response = self.client.generate_content(f"{system_prompt}\n\nQuery: {natural_language_query}")
                 sql = response.text.strip()
             
-            # Clean markdown
+            # Clean any markdown formatting
             if "```" in sql:
                 sql = sql.split("```")[1]
                 if sql.startswith("sql\n"):

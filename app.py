@@ -373,7 +373,7 @@ st.markdown("""
 # --- Initialization ---
 @st.cache_resource
 def get_managers():
-    dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\Projects\dataset\yellow_tripdata_2016-01.csv"
+    dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"
     
     analyzer = MobilityDataAnalyzer(dataset_path)
     with st.spinner("Loading Data Model..."):
