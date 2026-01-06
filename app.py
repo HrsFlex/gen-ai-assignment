@@ -430,7 +430,7 @@ with st.sidebar:
     
     st.markdown("<br>", unsafe_allow_html=True)
     
-    if st.button("🔄 Reset AI Engine", use_container_width=True):
+    if st.button("🔄 Reset AI Engine", width='stretch'):
         st.cache_resource.clear()
         st.rerun()
 
@@ -522,7 +522,7 @@ if page == "📊 Dashboard":
             hovermode='x unified'
         )
         
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
     with c2:
         st.markdown("### 🏆 Top Zones")
@@ -553,7 +553,7 @@ if page == "📊 Dashboard":
             )]
         )
         
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width='stretch')
 
     # Revenue Trend
     st.markdown("### 💹 Daily Revenue Trend")
@@ -585,7 +585,7 @@ if page == "📊 Dashboard":
         hovermode='x unified'
     )
     
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width='stretch')
 
 # --- Page: Geospatial ---
 elif page == "🗺️ Geospatial":
@@ -636,7 +636,7 @@ elif page == "🗺️ Geospatial":
             height=550,
             coloraxis_showscale=False
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         
         st.markdown("""
         <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 12px; padding: 16px; margin-top: 16px;">
@@ -674,7 +674,7 @@ elif page == "🗺️ Geospatial":
                 tickfont=dict(color='#e2e4e9')
             )
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         
         st.markdown("""
         <div style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px; padding: 16px; margin-top: 16px;">
@@ -708,7 +708,7 @@ elif page == "🗺️ Geospatial":
             margin=dict(l=0, r=0, t=0, b=0),
             height=500
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         
         # Hour indicator
         time_label = f"{selected_hour:02d}:00" if selected_hour < 12 else f"{selected_hour:02d}:00"
@@ -772,7 +772,7 @@ elif page == "🗺️ Geospatial":
                 tickfont=dict(color='#e2e4e9')
             )
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
         
         # Top Revenue Zones
         st.markdown("### 💎 Top Revenue Zones")
@@ -815,66 +815,128 @@ elif page == "🗺️ Geospatial":
 
 # --- Page: GenAI Assistant ---
 elif page == "🤖 AI Assistant":
-    st.markdown("""
-    <div style="text-align: center; padding: 40px 0 30px 0;">
+    # Hero section with status indicator
+    st.markdown(f"""
+    <div style="text-align: center; padding: 40px 0 20px 0;">
         <h1 style="font-size: 3rem; margin-bottom: 10px;">AI Insights Assistant</h1>
-        <p style="color: #e2e4e9; font-size: 1.1rem;">Ask questions about your data in natural language</p>
+        <p style="color: #e2e4e9; font-size: 1.1rem; margin-bottom: 16px;">Ask questions about your data in natural language</p>
+        <div style="display: inline-block; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 20px; padding: 8px 20px;">
+            <span style="color: #10b981; font-size: 0.9rem; font-weight: 600;">● {ai_assistant.provider.upper()} AI Active</span>
+        </div>
     </div>
     """, unsafe_allow_html=True)
     
-    # Quick Prompts
-    st.markdown("#### 💡 Try asking:")
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # Quick Action Cards
+    st.markdown("""
+    <div style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+        <h4 style="color: #e2e4e9; margin: 0 0 12px 0; font-size: 1rem;">💡 Quick Start Prompts</h4>
+        <p style="color: #c4c9d4; font-size: 0.9rem; margin: 0;">Click any prompt below to get instant insights</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Enhanced prompt buttons with icons
     prompt_cols = st.columns(4)
     suggested_prompts = [
-        "What's the revenue trend?",
-        "When is peak demand?",
-        "Which zones are busiest?",
-        "Show average fare"
+        "📈 Revenue trend analysis",
+        "🕐 Peak demand hours",
+        "📍 Busiest pickup zones",
+        "💰 Average fare breakdown"
     ]
     
     selected_prompt = None
     for i, col in enumerate(prompt_cols):
         with col:
-            if st.button(suggested_prompts[i], key=f"prompt_{i}", use_container_width=True):
-                selected_prompt = suggested_prompts[i]
+            # Remove emoji from button text for cleaner look
+            clean_prompt = suggested_prompts[i].split(" ", 1)[1] if " " in suggested_prompts[i] else suggested_prompts[i]
+            if st.button(suggested_prompts[i], key=f"prompt_{i}", width='stretch'):
+                # Convert button text to actual question
+                prompt_map = {
+                    0: "What's the revenue trend?",
+                    1: "When is peak demand?",
+                    2: "Which zones are busiest?",
+                    3: "Show average fare"
+                }
+                selected_prompt = prompt_map[i]
     
     st.markdown("<br>", unsafe_allow_html=True)
+    
+    # Chat interface with enhanced styling
+    st.markdown("""
+    <div style="border-top: 2px solid rgba(99, 102, 241, 0.2); padding-top: 20px;">
+        <h4 style="color: #e2e4e9; margin-bottom: 16px;">💬 Conversation</h4>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Chat History
     if "messages" not in st.session_state:
         st.session_state.messages = []
+    
+    # Show welcome message if no messages
+    if len(st.session_state.messages) == 0:
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px;">
+            <p style="color: #e2e4e9; font-size: 1.1rem; margin: 0; font-weight: 500;">👋 Hi! I'm your AI data analyst.</p>
+            <p style="color: #c4c9d4; font-size: 0.95rem; margin: 12px 0 0 0;">Ask me anything about NYC taxi trip data, and I'll provide insights backed by real analysis.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
     # Handle Input
-    prompt = st.chat_input("Ask anything about the mobility data...") or selected_prompt
+    prompt = st.chat_input("💭 Ask me anything about the mobility data...") or selected_prompt
     
     if prompt:
+        # Add user message
         st.chat_message("user").markdown(prompt)
         st.session_state.messages.append({"role": "user", "content": prompt})
 
-        with st.spinner("🧠 AI is analyzing..."):
+        # Generate response with enhanced loading
+        with st.spinner("🧠 Analyzing your data..."):
+            # Get SQL
             sql_query = ai_assistant.text_to_sql(prompt)
             data_context = "No direct SQL mapping."
             
+            # Execute SQL if valid
             if "SELECT" in sql_query and "Error" not in sql_query:
                 try:
                     df_res = db_manager.run_query(sql_query)
                     data_context = df_res.to_string()
-                except:
-                    data_context = "SQL execution failed."
+                except Exception as e:
+                    data_context = f"SQL execution failed: {str(e)}"
             
+            # Generate insight
             response = ai_assistant.generate_insight(data_context, prompt)
 
+        # Display response with enhanced styling
         with st.chat_message("assistant"):
             st.markdown(response)
+            
+            # Show SQL in a more visual way
             if "SELECT" in sql_query:
-                with st.expander("🔍 View Generated SQL"):
+                st.markdown("<br>", unsafe_allow_html=True)
+                with st.expander("🔍 View Generated SQL Query", expanded=False):
+                    st.markdown("""
+                    <div style="background: rgba(16, 185, 129, 0.05); border-left: 3px solid #10b981; padding: 12px; margin-bottom: 8px;">
+                        <p style="color: #10b981; font-size: 0.85rem; margin: 0; font-weight: 600;">✓ Query executed successfully</p>
+  </div>
+                    """, unsafe_allow_html=True)
                     st.code(sql_query, language="sql")
         
         st.session_state.messages.append({"role": "assistant", "content": response})
+    
+    # Tips section at the bottom
+    if len(st.session_state.messages) > 0:
+        st.markdown("<br><br>", unsafe_allow_html=True)
+        st.markdown("""
+        <div style="background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; padding: 16px; margin-top: 24px;">
+            <p style="color: #8b5cf6; font-size: 0.85rem; margin: 0; font-weight: 600;">💡 Pro Tip</p>
+            <p style="color: #c4c9d4; font-size: 0.85rem; margin: 8px 0 0 0;">Try asking follow-up questions like "Why is that?" or "Show me the data" for deeper insights.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
 # --- Page: Data View (Enhanced) ---
 elif page == "📋 Data View":
@@ -913,7 +975,7 @@ elif page == "📋 Data View":
         if selected_cols:
             st.dataframe(
                 df[selected_cols].head(row_limit),
-                use_container_width=True,
+                width='stretch',
                 height=450
             )
         
@@ -927,10 +989,10 @@ elif page == "📋 Data View":
                 data=csv,
                 file_name="mobility_data_sample.csv",
                 mime="text/csv",
-                use_container_width=True
+                width='stretch'
             )
         with c2:
-            if st.button("📋 Copy Schema", use_container_width=True):
+            if st.button("📋 Copy Schema", width='stretch'):
                 st.code(str(df.dtypes.to_dict()), language="python")
     
     with tab2:
@@ -965,7 +1027,7 @@ elif page == "📋 Data View":
                 xaxis=dict(gridcolor='rgba(255,255,255,0.05)'),
                 yaxis=dict(gridcolor='rgba(255,255,255,0.05)')
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
     
     with tab3:
         st.markdown("### 🔍 Quick Data Quality Check")

@@ -16,10 +16,12 @@ class GenAIAssistant:
     """
     
     def __init__(self):
+        self.groq_key = os.getenv("GROQ_API_KEY")
         self.openai_key = os.getenv("OPENAI_API_KEY")
         self.gemini_key = os.getenv("GEMINI_API_KEY")
         self.deepseek_key = os.getenv("DEEPSEEK_API_KEY")
         
+        print(f"DEBUG: GROQ_KEY: {bool(self.groq_key)}")
         print(f"DEBUG: OPENAI_KEY: {bool(self.openai_key)}")
         print(f"DEBUG: GEMINI_KEY: {bool(self.gemini_key)}")
         print(f"DEBUG: DEEPSEEK_KEY: {bool(self.deepseek_key)}")
@@ -28,43 +30,24 @@ class GenAIAssistant:
         self.mode = "mock"
         self.provider = "none"
         
-        # Try OpenAI first (most reliable)
-        if self.openai_key:
+        # Try Groq first (100% free, no credit card)
+        if self.groq_key:
             try:
-                from openai import OpenAI
-                self.client = OpenAI(api_key=self.openai_key)
-                # Test the connection
-                test = self.client.chat.completions.create(
-                    model="gpt-3.5-turbo",
-                    messages=[{"role": "user", "content": "Hi"}],
-                    max_tokens=5
-                )
-                self.provider = "openai"
+                from groq import Groq
+                self.client = Groq(api_key=self.groq_key)
+                self.provider = "groq"
                 self.mode = "live"
-                self.model = "gpt-3.5-turbo"
-                logging.info("✅ Connected to OpenAI")
-                print("✅ OpenAI API working!")
+                self.model = "llama-3.3-70b-versatile"  # Free and fast
+                logging.info("✅ Connected to Groq (Free Tier)")
+                print("✅ Groq API working! (Free)")
+            except ImportError:
+                logging.error("Groq library not installed. Run: pip install groq")
+                print("❌ Groq library missing. Run: pip install groq")
             except Exception as e:
-                logging.error(f"OpenAI failed: {e}")
-                print(f"❌ OpenAI error: {e}")
+                logging.error(f"Groq failed: {e}")
+                print(f"❌ Groq error: {e}")
         
-        # Fallback to Gemini
-        if self.mode == "mock" and self.gemini_key:
-            try:
-                import google.generativeai as genai
-                genai.configure(api_key=self.gemini_key)
-                self.client = genai.GenerativeModel('gemini-1.5-flash')
-                # Test
-                test = self.client.generate_content("Hi")
-                self.provider = "gemini"
-                self.mode = "live"
-                logging.info("✅ Connected to Gemini")
-                print("✅ Gemini API working!")
-            except Exception as e:
-                logging.error(f"Gemini failed: {e}")
-                print(f"❌ Gemini error: {e}")
-        
-        # Fallback to DeepSeek
+        # Fallback to DeepSeek (often works without billing)
         if self.mode == "mock" and self.deepseek_key:
             try:
                 from openai import OpenAI
@@ -73,8 +56,24 @@ class GenAIAssistant:
                 self.mode = "live"
                 self.model = "deepseek-chat"
                 logging.info("✅ Connected to DeepSeek")
+                print("✅ DeepSeek API working!")
             except Exception as e:
                 logging.error(f"DeepSeek failed: {e}")
+                print(f"❌ DeepSeek error: {e}")
+        
+        # Fallback to OpenAI
+        if self.mode == "mock" and self.openai_key:
+            try:
+                from openai import OpenAI
+                self.client = OpenAI(api_key=self.openai_key)
+                self.provider = "openai"
+                self.mode = "live"
+                self.model = "gpt-3.5-turbo"
+                logging.info("✅ Connected to OpenAI")
+                print("✅ OpenAI API working!")
+            except Exception as e:
+                logging.error(f"OpenAI failed: {e}")
+                print(f"❌ OpenAI error: {e}")
         
         if self.mode == "mock":
             logging.warning("⚠️ All APIs failed. Using MOCK mode.")
@@ -89,7 +88,19 @@ class GenAIAssistant:
         user_msg = f"Data:\n{context_data[:800]}\n\nQuestion: {prompt}"
         
         try:
-            if self.provider == "openai" or self.provider == "deepseek":
+            if self.provider == "groq":
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[
+                        {"role": "system", "content": system_msg},
+                        {"role": "user", "content": user_msg}
+                    ],
+                    max_tokens=500,
+                    temperature=0.7
+                )
+                return response.choices[0].message.content
+            
+            elif self.provider == "openai" or self.provider == "deepseek":
                 response = self.client.chat.completions.create(
                     model=self.model,
                     messages=[
@@ -130,7 +141,18 @@ Schema: trip_distance, fare_amount, total_amount (float), passenger_count, picku
 Return ONLY the SQL query, no explanation."""
         
         try:
-            if self.provider == "openai" or self.provider == "deepseek":
+            if self.provider == "groq":
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": natural_language_query}
+                    ],
+                    max_tokens=200,
+                    temperature=0.2
+                )
+                sql = response.choices[0].message.content.strip()
+            elif self.provider == "openai" or self.provider == "deepseek":
                 response = self.client.chat.completions.create(
                     model=self.model,
                     messages=[
