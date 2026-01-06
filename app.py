@@ -373,7 +373,18 @@ st.markdown("""
 # --- Initialization ---
 @st.cache_resource
 def get_managers():
-    dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"
+    """Initialize data managers with environment-aware dataset loading."""
+    # Detect environment and choose dataset
+    if os.path.exists("dataset_sample.csv"):
+        # Streamlit Cloud or local with sample
+        dataset_path = "dataset_sample.csv"
+        print("📊 Using sample dataset (50k rows) for Streamlit Cloud")
+    elif os.path.exists(r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"):
+        # Local development with full dataset
+        dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"
+        print("📊 Using full dataset (local development)")
+    else:
+        raise FileNotFoundError("No dataset found. Please run create_sample_dataset.py or check dataset path.")
     
     analyzer = MobilityDataAnalyzer(dataset_path)
     with st.spinner("Loading Data Model..."):
