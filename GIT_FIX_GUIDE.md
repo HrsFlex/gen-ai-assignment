@@ -1,69 +1,61 @@
-# Fix GitHub Large File Error
+# Complete Git History Cleanup - Run These Commands
 
-## Problem
-The dataset file `dataset/yellow_tripdata_2016-01.csv` (1.6 GB) exceeds GitHub's 100 MB limit.
+The dataset file is still in your git commit history. Here's how to fix it:
 
-## Solution
+## Option 1: Quick Reset (EASIEST)
 
-Run these commands in your **cmd terminal** (the one showing the git error):
+If you haven't pushed anything important yet, just start fresh:
 
-### Step 1: Remove the large file from git tracking
 ```bash
-git rm --cached dataset/yellow_tripdata_2016-01.csv
+# Remove the dataset folder completely
+rmdir /s /q dataset
+
+# Reset git to remove all history
+git checkout --orphan temp_branch
+git add -A
+git commit -m "Initial commit - Urban Mobility Analytics Platform"
+git branch -D main
+git branch -m main
+git push -f origin main
 ```
 
-### Step 2: Commit the removal
+## Option 2: Filter-Branch (if Option 1 doesn't work)
+
 ```bash
-git commit -m "Remove large dataset from git tracking"
-```
-
-### Step 3: Verify .gitignore has the dataset folder
-Your `.gitignore` already contains:
-```
-dataset
-```
-This is correct ✓
-
-### Step 4: Push to GitHub
-```bash
-git push -u origin main
-```
-
----
-
-## If Step 1 fails
-
-If you get "pathspec did not match", the file might already be removed. Just commit:
-```bash
-git commit -m "Update gitignore for dataset"
-git push -u origin main
-```
-
----
-
-## Alternative: Force remove from history (if above doesn't work)
-
-If the file is still in git history:
-```bash
+# Remove dataset from all commits
 git filter-branch --force --index-filter "git rm --cached --ignore-unmatch dataset/yellow_tripdata_2016-01.csv" --prune-empty --tag-name-filter cat -- --all
-git push -u origin main --force
+
+# Force push
+git push origin main --force
 ```
 
----
+## Option 3: BFG Repo-Cleaner (MOST THOROUGH)
 
-## What files WILL be pushed?
+1. Download BFG: https://rtyley.github.io/bfg-repo-cleaner/
+2. Run:
+```bash
+java -jar bfg.jar --delete-files yellow_tripdata_2016-01.csv
+git reflog expire --expire=now --all
+git gc --prune=now --aggressive
+git push origin main --force
+```
 
-✅ Python code (app.py, genai_assistant.py, etc.)
-✅ Requirements.txt
+## After Success
+
+Verify the dataset is not in git:
+```bash
+git log --all --full-history --stat -- dataset/
+```
+
+This should show nothing.
+
+## What Will Be Pushed
+
+✅ All your Python code
+✅ requirements.txt
 ✅ .gitignore
-✅ README (if you have one)
+✅ AI improvements
+✅ UI enhancements
 
-❌ Dataset (ignored)
-❌ .env (ignored)
-❌ venv (ignored)
-❌ __pycache__ (ignored)
-
----
-
-## Note
-The dataset stays on your local machine - it's just not pushed to GitHub (which is correct, as data files shouldn't be in git repos).
+❌ No dataset (good!)
+❌ No .env files (good!)
