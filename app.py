@@ -145,6 +145,15 @@ st.markdown("""
         border-radius: 16px;
         padding: 16px;
         animation: fadeIn 0.4s ease-out;
+        color: #f5f5f7 !important;
+    }
+    
+    .stChatMessage p, .stChatMessage span, .stChatMessage div {
+        color: #f5f5f7 !important;
+    }
+    
+    .stChatMessage strong {
+        color: #ffffff !important;
     }
     
     /* Chat Input */
@@ -373,18 +382,7 @@ st.markdown("""
 # --- Initialization ---
 @st.cache_resource
 def get_managers():
-    """Initialize data managers with environment-aware dataset loading."""
-    # Detect environment and choose dataset
-    if os.path.exists("dataset_sample.csv"):
-        # Streamlit Cloud or local with sample
-        dataset_path = "dataset_sample.csv"
-        print("📊 Using sample dataset (50k rows) for Streamlit Cloud")
-    elif os.path.exists(r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"):
-        # Local development with full dataset
-        dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"
-        print("📊 Using full dataset (local development)")
-    else:
-        raise FileNotFoundError("No dataset found. Please run create_sample_dataset.py or check dataset path.")
+    dataset_path = r"c:\Users\HarshKumar\OneDrive - Blend 360\dataset\yellow_tripdata_2016-01.csv"
     
     analyzer = MobilityDataAnalyzer(dataset_path)
     with st.spinner("Loading Data Model..."):
@@ -843,7 +841,7 @@ elif page == "🤖 AI Assistant":
     st.markdown("""
     <div style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
         <h4 style="color: #e2e4e9; margin: 0 0 12px 0; font-size: 1rem;">💡 Quick Start Prompts</h4>
-        <p style="color: #c4c9d4; font-size: 0.9rem; margin: 0;">Click any prompt below to get instant insights</p>
+        <p style="color: #f0f1f3; font-size: 0.9rem; margin: 0;">Click any prompt below to get instant insights</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -889,7 +887,7 @@ elif page == "🤖 AI Assistant":
         st.markdown("""
         <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px;">
             <p style="color: #e2e4e9; font-size: 1.1rem; margin: 0; font-weight: 500;">👋 Hi! I'm your AI data analyst.</p>
-            <p style="color: #c4c9d4; font-size: 0.95rem; margin: 12px 0 0 0;">Ask me anything about NYC taxi trip data, and I'll provide insights backed by real analysis.</p>
+            <p style="color: #f0f1f3; font-size: 0.95rem; margin: 12px 0 0 0;">Ask me anything about NYC taxi trip data, and I'll provide insights backed by real analysis.</p>
         </div>
         """, unsafe_allow_html=True)
 
