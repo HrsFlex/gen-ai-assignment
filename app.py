@@ -679,7 +679,7 @@ elif page == "🗺️ Geospatial":
             height=550,
             coloraxis_colorbar=dict(
                 title="Distance (mi)",
-                titlefont=dict(color='#e2e4e9'),
+                title_font=dict(color='#e2e4e9'),
                 tickfont=dict(color='#e2e4e9')
             )
         )
@@ -777,7 +777,7 @@ elif page == "🗺️ Geospatial":
             height=550,
             coloraxis_colorbar=dict(
                 title="Revenue ($)",
-                titlefont=dict(color='#e2e4e9'),
+                title_font=dict(color='#e2e4e9'),
                 tickfont=dict(color='#e2e4e9')
             )
         )
